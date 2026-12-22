@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Unbox the Why</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#ffc736">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="tino-192.png"><link rel="apple-touch-icon" href="tino-192.png">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;background:#ffc736;color:#232339;font:17px/1.5 system-ui,sans-serif}img{width:168px;border-radius:50%;border:6px solid #fff}h1{margin:0;font-size:30px;line-height:1.1}p{margin:0;max-width:32ch}button,a{display:inline-block;min-height:48px;padding:12px 24px;border:0;border-radius:24px;background:#232339;color:#fff;font:600 17px/24px system-ui,sans-serif;text-decoration:none}a{background:none;color:#232339;text-decoration:underline}:focus-visible{outline:3px solid #232339;outline-offset:3px}</style></head>
+<body><img src="tino-512.png" alt="Tino, la scatola di cartone"><h1 id="t">Metti Tino sulla Home</h1><p id="p"></p><button id="b" hidden>Installa</button><a id="a" hidden>Apri senza installare</a>
+<script>{
+// La destinazione arriva nel link di configurazione (#codice) e resta solo su questo telefono.
+const $=i=>document.getElementById(i),ok=c=>/^[A-Za-z0-9]{22}$/.test(c||''),K='pagina';
+let c=location.hash.slice(1),mem=true;
+try{if(ok(c))localStorage.setItem(K,c);else c=localStorage.getItem(K)}catch(e){mem=false}
+const url=ok(c)?'https://claude.ai/artifact/'+c:'',app=matchMedia('(display-mode: standalone)').matches||new URLSearchParams(location.search).has('app');
+if(app&&url)location.replace(url); // replace: il tasto Indietro non torna qui
+else if(!url){$('t').textContent='Manca il collegamento';$('p').textContent='Apri di nuovo in Chrome il link che hai ricevuto in chat. Basta una volta.'}
+else{$('p').textContent=mem?'Tocca ⋮ in alto a destra, poi “Aggiungi a schermata Home” e “Installa”.':'Chrome non può ricordare il collegamento. Esci dalla navigazione in incognito e riapri il link.';$('a').href=url;$('a').hidden=false;
+ let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('b').hidden=false;$('p').textContent='Tocca Installa: l’icona di Tino aprirà subito la tua pagina.'});
+ $('b').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('b').hidden=true};
+ addEventListener('appinstalled',()=>{$('b').hidden=true;$('t').textContent='Fatto';$('p').textContent='Cerca Tino sulla schermata Home.'})}
+}</script></body></html>
